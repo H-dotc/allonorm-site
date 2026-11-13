@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample defect report · AlloNorm</title>
+<style>
+body{font:16px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2430;max-width:760px;margin:40px auto;padding:0 20px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:18px;margin:30px 0 8px}
+a{color:#0b3d91} pre{background:#f1f3f5;border-radius:6px;padding:12px;overflow-x:auto;font:13px/1.45 Menlo,monospace}
+.m{color:#5f6b76;font-size:14px} li{margin:4px 0}
+</style>
+<h1>Sample defect report</h1>
+<p class="m">AlloNorm, accessibility compliance firm, France · SIRET 106 456 601 00017 · <a href="mailto:contact@allonorm.com">contact@allonorm.com</a></p>
+
+<p>This is a real report, produced on 13 November 2026 on klyvaa.com, a store we operate ourselves.
+It found 3 defects. We publish it unedited so that you can check everything we claim before ordering one.</p>
+
+<ul>
+<li><a href="klyvaa.com.pdf">klyvaa.com.pdf</a>: the signed and timestamped report</li>
+<li><a href="klyvaa.com.html">klyvaa.com.html</a>: the same report as a web page</li>
+<li><a href="allonorm-cert.pem">allonorm-cert.pem</a>: our signing certificate (self-signed)</li>
+</ul>
+
+<h2>What a report contains</h2>
+<p>Each page of the store is loaded in a desktop browser. The report counts, in the browser's accessibility tree,
+the links, buttons and form fields that a screen reader announces with no name, and the images with no alt
+attribute. Each defect comes with its page, its HTML tag and a selector to find it. Hidden elements are not counted.</p>
+
+<h2>What it does not contain</h2>
+<p>Four defects only. No colour contrast, no keyboard navigation, no headings. It is not a full audit, not legal
+advice, and it says nothing about sales or conversion. Some stores come out with no defect: the report then says so,
+and it is not charged.</p>
+
+<h2>Check a defect yourself</h2>
+<p>Open the product page named in the report, open the browser console, and run the selector given next to the
+defect. The element it returns is a button that contains only an image with an empty alt: a screen reader announces
+"button" and nothing else. Pages change, so the count holds for the date of the report.</p>
+
+<h2>Check the signature yourself</h2>
+<p>With the open source tool pyHanko (Python):</p>
+<pre>pip install pyhanko-cli
+curl -O https://allonorm.com/sample/klyvaa.com.pdf
+curl -O https://allonorm.com/sample/allonorm-cert.pem
+curl -o freetsa-cacert.pem https://freetsa.org/files/cacert.pem
+pyhanko sign validate --trust allonorm-cert.pem --trust freetsa-cacert.pem \
+  --no-revocation-check --pretty-print klyvaa.com.pdf</pre>
+<p>Expected last lines: "The signature covers the entire file." and "The signature is judged VALID."
+Change one byte of the PDF and run it again: it is judged INVALID.</p>
+<p>What this proves, and what it does not. The timestamp comes from freetsa.org, an independent time authority:
+it proves the file existed in this exact form on that date. Our certificate is self-signed: it proves the file
+has not been altered since, not who we are. Without the two <code>--trust</code> options the tool reports the
+signature as untrusted, which is the correct answer for a self-signed certificate.</p>
+
+<h2>Price</h2>
+<p>First report free. Then 5 EUR per store, no subscription, paid by card through a payment link sent with each
+order. Delivery within 24 hours. To order, send one store address to
+<a href="mailto:contact@allonorm.com">contact@allonorm.com</a>.</p>
+</html>
