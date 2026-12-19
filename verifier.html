@@ -36,44 +36,47 @@
 
 <div class="hero page"><div class="wrap">
   <span class="eyebrow">Évaluation indicative · 30 secondes · gratuit</span>
-  <h1>Êtes-vous concerné, et qu'est-ce que vous risquez&nbsp;?</h1>
-  <p class="lead">Deux outils indicatifs pour situer votre exposition. Ils ne remplacent pas un audit&nbsp;: ils vous donnent un premier aperçu.</p>
+  <h1>Êtes-vous concerné, et où en est votre site&nbsp;?</h1>
+  <p class="lead">Deux outils indicatifs. Ils ne remplacent pas un audit&nbsp;: ils vous donnent un premier aperçu.</p>
 </div></div>
 
 <section id="evaluer"><div class="wrap">
   <div class="tools">
     <!-- Simulateur -->
     <div class="tool">
-      <h3>Simulateur d'assujettissement &amp; de risque</h3>
-      <label>Chiffre d'affaires en ligne (€/an)
-        <input type="number" id="ca" min="0" step="10000" placeholder="ex. 3 000 000">
-      </label>
-      <label>Nombre de salariés
+      <h3>Votre entreprise est-elle concernée&nbsp;?</h3>
+      <label>Nombre de salariés de l'entreprise
         <input type="number" id="sal" min="0" step="1" placeholder="ex. 25">
       </label>
-      <button class="btn btn-p" type="button" onclick="simuler()">Évaluer mon risque</button>
-      <div id="simRes" class="result" hidden></div>
+      <label>Chiffre d'affaires annuel de l'entreprise (€)
+        <input type="number" id="ca" min="0" step="10000" placeholder="ex. 3 000 000">
+      </label>
+      <label>Total du bilan annuel (€), si vous le connaissez
+        <input type="number" id="bilan" min="0" step="10000" placeholder="ex. 1 500 000">
+      </label>
+      <button class="btn btn-p" type="button" onclick="simuler()">Vérifier ma situation</button>
+      <div id="simRes" class="result" role="status" hidden></div>
     </div>
 
     <!-- Aperçu scanner (bridé) -->
     <div class="tool">
       <h3>Aperçu d'accessibilité de votre site</h3>
-      <p class="hint">Analyse réelle de la page d'accueil de votre site&nbsp;: nous téléchargeons son code et y détectons les principaux défauts d'accessibilité, comptés un par un. Le diagnostic complet (toutes pages, tous critères) est gratuit, sur demande.</p>
+      <p class="hint">Lecture du code source de votre page d'accueil, récupéré par un service tiers, à la recherche des défauts d'accessibilité les plus courants. C'est un premier tri&nbsp;: le code source ne montre pas tout ce que voit un visiteur, et un point signalé reste à confirmer.</p>
       <label>Adresse de votre site
         <input type="url" id="scanUrl" placeholder="https://votre-boutique.fr">
       </label>
       <button class="btn btn-s" type="button" onclick="apercu()">Lancer l'aperçu</button>
-      <div id="scanRes" class="result" hidden></div>
+      <div id="scanRes" class="result" role="status" hidden></div>
     </div>
   </div>
 
-  <p class="disclaimer">⚠️ <strong>Ces outils sont indicatifs.</strong> Le simulateur se fonde sur les seuils légaux officiels et les éléments que vous saisissez&nbsp;; les montants affichés sont des plafonds réglementaires, non un calcul de votre amende réelle. L'aperçu analyse réellement le code de votre page d'accueil, mais ne couvre qu'une partie des 106 critères RGAA (~30&nbsp;% sont automatisables). Ils ne constituent ni un audit, ni un avis juridique&nbsp;: seul un audit RGAA complet établit votre conformité réelle.</p>
+  <p class="disclaimer">⚠️ <strong>Ces outils sont indicatifs.</strong> Le premier applique les seuils de la directive (UE) 2019/882 aux éléments que vous saisissez. Le second lit le code de votre page d'accueil et ne vérifie qu'une petite partie des 106 critères du RGAA. Ils ne constituent ni un audit, ni un avis juridique&nbsp;: seul un audit complet mesure la conformité d'un site.</p>
 </div></section>
 
 <!-- CTA -->
 <div class="cta-band"><div class="wrap">
-  <h2>Passez de l'estimation à la certitude</h2>
-  <p>Le diagnostic complet est gratuit : un rapport détaillé de vos non-conformités réelles, sans engagement.</p>
+  <h2>Allez plus loin que l'aperçu</h2>
+  <p>Le diagnostic gratuit est mesuré dans un vrai navigateur, sur quelques pages : vous recevez le relevé des défauts constatés, sans engagement.</p>
   <a class="btn btn-p" href="contact.html">Recevoir mon diagnostic gratuit</a>
 </div></div>
 
@@ -100,42 +103,44 @@
   </div>
   <div class="legal">
     AlloNorm, entreprise immatriculée. SIRET 106 456 601 00017. TVA non applicable (art. 293 B du CGI).
-    Prestations destinées aux professionnels. Méthodologie conforme au Référentiel Général d'Amélioration de l'Accessibilité (RGAA).
+    Prestations destinées aux professionnels. Méthodologie fondée sur le Référentiel Général d'Amélioration de l'Accessibilité (RGAA).
     AlloNorm est un prestataire privé indépendant et n'est pas un service de l'État.
   </div>
 </div></footer>
 
 <script>
-function euros(n){return n.toLocaleString('fr-FR')+' €';}
-
 function simuler(){
-  var ca=parseFloat(document.getElementById('ca').value)||0;
-  var sal=parseInt(document.getElementById('sal').value)||0;
-  var box=document.getElementById('simRes');
-  box.hidden=false;
-  var assujetti=(sal>=10 || ca>2000000);
-  if(!assujetti){
-    box.innerHTML='<div class="verdict ok">Vous semblez exempté</div>'+
-      '<p>Avec moins de 10 salariés <em>et</em> 2 M€ de CA en ligne, votre entreprise n\'est pas assujettie. '+
-      'Attention : tout dépassement de l\'un des deux seuils vous y soumet immédiatement.</p>';
+  var v=function(id){return document.getElementById(id).value;};
+  var ca=parseFloat(v('ca')), sal=parseInt(v('sal'),10), bilan=parseFloat(v('bilan'));
+  var box=document.getElementById('simRes'); box.hidden=false;
+  var source='<p style="font-size:.82rem;color:#666;margin:8px 0 0">Seuils : directive (UE) 2019/882, art. 3 et 4. Réponse indicative, qui ne remplace pas un avis juridique.</p>';
+  if(isNaN(sal)){box.innerHTML='<p>Indiquez le nombre de salariés.</p>';return;}
+  // Microentreprise : moins de 10 personnes ET (CA <= 2 M€ OU bilan <= 2 M€).
+  var micro=sal<10 && (ca<=2000000 || bilan<=2000000);
+  var incertain=sal<10 && !micro && (isNaN(ca) || isNaN(bilan));
+  if(micro){
+    box.innerHTML='<div class="verdict ok">Votre entreprise semble exemptée</div>'+
+      '<p>Moins de 10 salariés, et un chiffre d\'affaires ou un bilan qui ne dépasse pas 2 M€ : c\'est la définition d\'une microentreprise, exemptée pour ses services.</p>'+source;
     return;
   }
-  // Estimation indicative (ordres de grandeur réglementaires, pas un calcul d'amende réelle)
-  box.innerHTML='<div class="verdict ko">Vous êtes assujetti à l\'EAA</div>'+
-    '<p>Au moins un seuil est dépassé (≥ 10 salariés ou &gt; 2 M€ de CA en ligne).</p>'+
-    '<div class="figure">jusqu\'à '+euros(300000)+'</div>'+
-    '<p style="margin:0 0 6px">d\'astreinte encourue (plafond réglementaire), en sus de <strong>7 500 € par manquement</strong> '+
-    '(15 000 € en récidive), sous contrôle de la DGCCRF.</p>'+
-    '<div class="bar"><span style="width:100%"></span></div>'+
-    '<p style="font-size:.82rem;color:#666;margin:8px 0 0">Échéance de conformité : 28 juin 2030, immédiate pour tout nouveau site ou refonte. '+
-    'Chiffre indicatif, plafond théorique, non représentatif de votre amende réelle.</p>';
+  if(incertain){
+    box.innerHTML='<div class="verdict">À préciser</div>'+
+      '<p>Avec moins de 10 salariés, l\'exemption dépend de deux chiffres : il suffit que le chiffre d\'affaires <em>ou</em> le total du bilan ne dépasse pas 2 M€. Complétez les deux champs.</p>'+source;
+    return;
+  }
+  box.innerHTML='<div class="verdict ko">Votre entreprise semble concernée</div>'+
+    '<p>'+(sal>=10?'Elle emploie 10 salariés ou plus.':'Son chiffre d\'affaires et son bilan dépassent tous deux 2 M€.')+
+    ' Si votre site vend à des consommateurs, l\'obligation d\'accessibilité s\'applique depuis le <strong>28 juin 2025</strong>, y compris à un site déjà en ligne à cette date.</p>'+
+    '<p>Ce que prévoit le Code de la consommation : une amende de 7 500 € par infraction constatée, et une mise en conformité ordonnée par la DGCCRF, éventuellement sous astreinte.</p>'+
+    '<p style="margin:8px 0 0"><a href="index.html#cadre">Voir le cadre légal et les sources</a></p>'+source;
 }
 
 /* ============================================================
-   Aperçu RÉEL : télécharge le HTML de la page d'accueil du site
-   (via proxy CORS public) et exécute les mêmes contrôles statiques
-   que le moteur AlloNorm (portage JS de prescanner/checks.py,
-   score identique à prescanner/score.py).
+   Aperçu : télécharge le HTML de la page d'accueil du site
+   (via proxy CORS public) et relève quelques défauts courants.
+   Lecture du code source seulement : on écarte tout ce qui est
+   caché ou décoratif, et le résultat est présenté comme « à
+   confirmer ». Pas de score : il ne mesurerait rien de réel.
    ============================================================ */
 var CRITERES = {
   img_alt_manquant:   {titre:"Images sans alternative textuelle",        grav:"critique", rgaa:"RGAA 1.1"},
@@ -148,10 +153,18 @@ var CRITERES = {
   h1_manquant:        {titre:"Aucun titre principal (H1)",               grav:"majeur",   rgaa:"RGAA 9.1"},
   iframe_sans_titre:  {titre:"Cadres (iframe) sans titre",               grav:"majeur",   rgaa:"RGAA 2.1"},
   main_manquant:      {titre:"Aucun repère de contenu principal",        grav:"mineur",   rgaa:"RGAA 12.6"},
-  declaration_absente:{titre:"Aucune déclaration d'accessibilité visible",grav:"majeur",  rgaa:"Obligation EAA"}
+  declaration_absente:{titre:"Aucun lien vers une information sur l'accessibilité du site",grav:"mineur",  rgaa:"directive 2019/882, annexe V"}
 };
-var POIDS = {critique:10, majeur:5, mineur:2};
 
+// Caché aux lecteurs d'écran, d'après le code source seul : dans ce cas on ne compte rien.
+function cache(el){
+  for(var e=el;e && e.nodeType===1;e=e.parentElement){
+    if(e.hasAttribute('hidden') || e.getAttribute('aria-hidden')==='true') return true;
+    if(/^(template|noscript|dialog)$/i.test(e.tagName)) return true;
+    if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test(e.getAttribute('style')||'')) return true;
+  }
+  return false;
+}
 function nomAccessible(el){
   if((el.textContent||'').trim()) return true;
   if((el.getAttribute('aria-label')||'').trim()) return true;
@@ -159,7 +172,7 @@ function nomAccessible(el){
   if((el.getAttribute('title')||'').trim()) return true;
   var img=el.querySelector('img[alt]');
   if(img && (img.getAttribute('alt')||'').trim()) return true;
-  if(el.querySelector('[aria-label]')) return true;
+  if(el.querySelector('[aria-label],[aria-labelledby],svg[title],svg title')) return true;
   return false;
 }
 
@@ -168,15 +181,20 @@ function analyserHTML(html){
   var res={};
   function add(cid,n){ if(n>0) res[cid]=(res[cid]||0)+n; }
   var n=0;
-  doc.querySelectorAll('img').forEach(function(i){ if(!i.hasAttribute('alt')) n++; }); add('img_alt_manquant',n);
+  doc.querySelectorAll('img').forEach(function(i){
+    if(i.hasAttribute('alt') || /^(presentation|none)$/.test(i.getAttribute('role')||'') || cache(i)) return;
+    if((i.getAttribute('aria-label')||i.getAttribute('title')||'').trim()) return;
+    n++;
+  }); add('img_alt_manquant',n);
   n=0; doc.querySelectorAll('input[type="image"]').forEach(function(i){ if(!(i.getAttribute('alt')||'').trim()) n++; }); add('input_image_alt',n);
-  n=0; doc.querySelectorAll('a[href]').forEach(function(a){ if(a.getAttribute('aria-hidden')==='true') return; if(!nomAccessible(a)) n++; }); add('lien_vide',n);
-  n=0; doc.querySelectorAll('button').forEach(function(b){ if(b.getAttribute('aria-hidden')==='true') return; if(!nomAccessible(b)) n++; }); add('bouton_vide',n);
+  n=0; doc.querySelectorAll('a[href]').forEach(function(a){ if(cache(a)) return; if(!nomAccessible(a)) n++; }); add('lien_vide',n);
+  n=0; doc.querySelectorAll('button').forEach(function(b){ if(b.disabled || cache(b)) return; if(!nomAccessible(b)) n++; }); add('bouton_vide',n);
   n=0;
   var labelsFor={}; doc.querySelectorAll('label[for]').forEach(function(l){ labelsFor[l.getAttribute('for')]=1; });
   doc.querySelectorAll('input,select,textarea').forEach(function(c){
     var t=(c.getAttribute('type')||'text').toLowerCase();
     if(c.tagName==='INPUT' && ['hidden','submit','button','reset','image'].indexOf(t)>=0) return;
+    if(cache(c) || c.disabled) return;
     if(c.id && labelsFor[c.id]) return;
     if(c.closest('label')) return;
     if((c.getAttribute('aria-label')||'').trim() || (c.getAttribute('aria-labelledby')||'').trim()) return;
@@ -188,7 +206,7 @@ function analyserHTML(html){
   var ti=doc.querySelector('title');
   if(!ti || !ti.textContent.trim()) add('title_manquant',1);
   if(!doc.querySelector('h1')) add('h1_manquant',1);
-  n=0; doc.querySelectorAll('iframe').forEach(function(f){ if(f.getAttribute('aria-hidden')==='true') return; if(!(f.getAttribute('title')||'').trim()) n++; }); add('iframe_sans_titre',n);
+  n=0; doc.querySelectorAll('iframe').forEach(function(f){ if(cache(f)) return; if(!(f.getAttribute('title')||'').trim()) n++; }); add('iframe_sans_titre',n);
   if(!doc.querySelector('main') && !doc.querySelector('[role="main"]')) add('main_manquant',1);
   var decla=false;
   doc.querySelectorAll('a').forEach(function(a){
@@ -197,19 +215,6 @@ function analyserHTML(html){
   });
   if(!decla) add('declaration_absente',1);
   return res;
-}
-
-// Score identique à prescanner/score.py : poids × (1+log10(n)), plafonné à 100.
-function scoreRisque(res){
-  var total=0;
-  for(var cid in res){
-    var nb=Math.max(1,res[cid]);
-    var f=nb>1 ? 1+Math.log(nb)/Math.LN10 : 1;
-    total += (POIDS[(CRITERES[cid]||{}).grav]||2)*f;
-  }
-  var score=Math.min(100,Math.round(total));
-  var bande = score>=75?'Critique':score>=50?'Élevé':score>=25?'Modéré':score>=1?'Faible':'Bon';
-  return {score:score,bande:bande};
 }
 
 function proxys(url){
@@ -242,8 +247,8 @@ function apercu(){
   (function essayer(i){
     if(i>=tentatives.length){
       box.innerHTML='<div class="verdict">Analyse en ligne indisponible pour ce site</div>'+
-        '<p>Certains sites bloquent l\'analyse depuis un navigateur. Aucun score inventé ne vous sera affiché&nbsp;: '+
-        'demandez le <strong><a href="contact.html">diagnostic complet gratuit</a></strong> : nous l\'exécutons avec notre outil professionnel et vous envoyons le rapport réel.</p>';
+        '<p>Certains sites bloquent l\'analyse depuis un navigateur. Nous préférons ne rien afficher plutôt qu\'un résultat inventé&nbsp;: '+
+        'demandez le <strong><a href="contact.html">diagnostic gratuit</a></strong>, mesuré dans un vrai navigateur.</p>';
       return;
     }
     fetchAvecTimeout(tentatives[i],15000).then(function(html){
@@ -256,12 +261,11 @@ function apercu(){
   function afficher(res,url){
     var cles=Object.keys(res);
     if(!cles.length){
-      box.innerHTML='<div class="verdict ok">Aucun défaut détecté par l\'aperçu</div>'+
-        '<p>Bon signe, mais cet aperçu ne couvre qu\'une partie des 106 critères RGAA (environ 30 % sont automatisables). '+
-        'Seul un audit complet établit la conformité. Le <a href="contact.html">diagnostic approfondi est gratuit</a>.</p>';
+      box.innerHTML='<div class="verdict ok">Aucun défaut relevé par l\'aperçu</div>'+
+        '<p>Bon signe, mais cet aperçu ne vérifie qu\'une petite partie des 106 critères du RGAA : il ne permet pas de conclure que le site est conforme. '+
+        'Le <a href="contact.html">diagnostic gratuit</a> va plus loin.</p>';
       return;
     }
-    var sc=scoreRisque(res);
     var rang={critique:0,majeur:1,mineur:2};
     cles.sort(function(a,b){
       var g=rang[CRITERES[a].grav]-rang[CRITERES[b].grav];
@@ -270,17 +274,16 @@ function apercu(){
     var top=cles.slice(0,4);
     var lignes=top.map(function(cid){
       var c=CRITERES[cid];
-      var occ=res[cid]>1?('<strong>'+res[cid]+'</strong> occurrences'):'constaté';
-      return '<li>'+c.titre+' : '+occ+' <span style="color:#666;font-size:.82rem">('+c.rgaa+', '+c.grav+')</span></li>';
+      var occ=res[cid]>1?('<strong>'+res[cid]+'</strong> occurrences'):'1 occurrence';
+      return '<li>'+c.titre+' : '+occ+' <span style="color:#666;font-size:.82rem">('+c.rgaa+')</span></li>';
     }).join('');
     var reste=cles.length-top.length;
-    box.innerHTML='<div class="verdict ko">Score de risque : '+sc.score+'/100 · '+sc.bande+'</div>'+
-      '<div class="bar"><span style="width:'+sc.score+'%"></span></div>'+
-      '<p style="margin:8px 0 4px">Défauts <strong>réellement détectés</strong> sur votre page d\'accueil&nbsp;:</p>'+
+    box.innerHTML='<div class="verdict ko">'+cles.length+' point'+(cles.length>1?'s':'')+' à vérifier</div>'+
+      '<p style="margin:8px 0 4px">Relevé dans le code de votre page d\'accueil, <strong>à confirmer dans un navigateur</strong>&nbsp;:</p>'+
       '<ul>'+lignes+'</ul>'+
-      (reste>0?'<p style="margin:8px 0 0">… et <strong>'+reste+' autre'+(reste>1?'s':'')+' famille'+(reste>1?'s':'')+' de défauts</strong> détectée'+(reste>1?'s':'')+', détaillée'+(reste>1?'s':'')+' dans le diagnostic complet.</p>':'')+
-      '<p style="font-size:.82rem;color:#666;margin:10px 0 0">Analyse automatique de la page d\'accueil uniquement (~30 % des critères RGAA sont automatisables). '+
-      'Le <strong>diagnostic complet et détaillé est gratuit</strong> : <a href="contact.html">demandez-le ici</a>.</p>';
+      (reste>0?'<p style="margin:8px 0 0">… et <strong>'+reste+' autre'+(reste>1?'s':'')+' famille'+(reste>1?'s':'')+' de points</strong> à vérifier.</p>':'')+
+      '<p style="font-size:.82rem;color:#666;margin:10px 0 0">Lecture automatique de la page d\'accueil uniquement. '+
+      'Le <strong>diagnostic gratuit</strong> confirme ou écarte chaque point : <a href="contact.html">demandez-le ici</a>.</p>';
   }
 }
 </script>

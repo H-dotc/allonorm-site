@@ -57,7 +57,7 @@ nav.main a.cta:hover{background:var(--bleu-d);color:#fff}
 .hero p.lead{font-size:1.2rem;color:var(--gris);max-width:62ch;margin:0 0 28px}
 .actions{display:flex;gap:14px;flex-wrap:wrap}
 .hero-trust{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600;font-size:.95rem;color:var(--bleu-d)}
-.hero-trust li{white-space:nowrap}
+@media(min-width:861px){.hero-trust li{white-space:nowrap}}
 .btn{display:inline-block;font-weight:700;padding:14px 26px;border-radius:5px;text-decoration:none;font-size:1rem;border:0;cursor:pointer}
 .btn-p{background:var(--bleu);color:#fff}
 .btn-p:hover{background:var(--bleu-d)}
@@ -94,10 +94,6 @@ h2.title{font-size:1.8rem;margin:0 0 8px}
 .offer ul li{margin:5px 0}
 .offer .foot{margin-top:auto}
 
-table.cmp{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:10px}
-table.cmp th,table.cmp td{border:1px solid var(--bord);padding:10px 12px;text-align:left}
-table.cmp th{background:var(--bg-alt)}
-table.cmp td.us{font-weight:700;color:var(--bleu)}
 
 .reframe{margin-top:30px;background:#fff;border:1px solid var(--bord);border-radius:8px;padding:24px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;text-align:center}
 .reframe .big{font-family:"Spectral",Georgia,serif;font-size:2rem;font-weight:700;color:var(--bleu)}
@@ -163,3 +159,5 @@ footer .legal{grid-column:1/-1;border-top:1px solid #33335c;padding-top:18px;col
 
 /* l attribut hidden doit toujours gagner (sinon .form-ok{display:inline-block} l ecrase) */
 [hidden]{display:none!important}
+.cta-band .actions{justify-content:center}
+@media(min-width:861px){.steps.trois{grid-template-columns:repeat(3,1fr)}}
